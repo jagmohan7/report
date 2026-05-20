@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Template System — Progress Report</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6f9;
+    color: #1a1a2e;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: #fff;
+    padding: 14mm 14mm 12mm 14mm;
+    position: relative;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2.5px solid #FF6B35;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+  .header-left h1 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1a1a2e;
+    letter-spacing: -0.3px;
+  }
+  .header-left p {
+    font-size: 10px;
+    color: #888;
+    margin-top: 2px;
+  }
+  .header-right {
+    text-align: right;
+  }
+  .badge {
+    display: inline-block;
+    background: #FF6B35;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .header-right p {
+    font-size: 9.5px;
+    color: #888;
+  }
+
+  /* ── Section labels ── */
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    margin-top: 16px;
+  }
+  .section-label .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-green  { background: #22c55e; }
+  .dot-orange { background: #FF6B35; }
+  .section-label span {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #444;
+  }
+  .section-label .line {
+    flex: 1;
+    height: 1px;
+    background: #e8e8e8;
+  }
+
+  /* ── Stat bar ── */
+  .stat-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat {
+    flex: 1;
+    background: #fafafa;
+    border: 1px solid #ebebeb;
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+  .stat .val {
+    font-size: 18px;
+    font-weight: 800;
+    color: #FF6B35;
+    line-height: 1;
+  }
+  .stat .lbl {
+    font-size: 9px;
+    color: #888;
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .stat.blue  .val { color: #3b82f6; }
+  .stat.green .val { color: #22c55e; }
+  .stat.dark  .val { color: #1a1a2e; }
+
+  /* ── Done grid ── */
+  .done-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .done-card {
+    border: 1px solid #ebebeb;
+    border-radius: 8px;
+    padding: 9px 11px;
+    background: #fafafa;
+  }
+  .done-card .title {
+    font-weight: 700;
+    font-size: 10.5px;
+    color: #1a1a2e;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .done-card .title .icon {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    flex-shrink: 0;
+  }
+  .ic-blue   { background: #dbeafe; color: #3b82f6; }
+  .ic-green  { background: #dcfce7; color: #22c55e; }
+  .ic-orange { background: #ffedd5; color: #FF6B35; }
+  .ic-purple { background: #f3e8ff; color: #9333ea; }
+  .ic-teal   { background: #ccfbf1; color: #0d9488; }
+
+  .done-card ul {
+    list-style: none;
+    padding: 0;
+  }
+  .done-card ul li {
+    font-size: 9.5px;
+    color: #555;
+    padding: 1.5px 0;
+    padding-left: 10px;
+    position: relative;
+  }
+  .done-card ul li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: #22c55e;
+    font-size: 8px;
+    top: 1px;
+  }
+
+  /* ── Pending table ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+  }
+  thead tr {
+    background: #1a1a2e;
+    color: #fff;
+  }
+  thead th {
+    padding: 7px 10px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 9.5px;
+    letter-spacing: 0.3px;
+  }
+  tbody tr {
+    border-bottom: 1px solid #f0f0f0;
+  }
+  tbody tr:hover { background: #fafafa; }
+  tbody td {
+    padding: 6px 10px;
+    vertical-align: top;
+    color: #444;
+  }
+  tbody td:first-child { font-weight: 600; color: #1a1a2e; }
+  .tag {
+    display: inline-block;
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 8.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tag-high   { background: #fee2e2; color: #dc2626; }
+  .tag-med    { background: #fef3c7; color: #b45309; }
+  .tag-low    { background: #f0f9ff; color: #0369a1; }
+  .days {
+    font-weight: 700;
+    color: #FF6B35;
+    white-space: nowrap;
+  }
+  .sub {
+    font-size: 8.5px;
+    color: #888;
+    margin-top: 1px;
+  }
+
+  /* ── Progress bar ── */
+  .progress-wrap {
+    margin: 14px 0 4px;
+  }
+  .progress-bar-bg {
+    background: #f0f0f0;
+    border-radius: 10px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    background: linear-gradient(90deg, #FF6B35, #f97316);
+    height: 100%;
+    border-radius: 10px;
+    width: 23%;
+    position: relative;
+  }
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.5px;
+    color: #888;
+    margin-top: 3px;
+  }
+  .progress-labels strong { color: #FF6B35; }
+
+  /* ── Footer ── */
+  .footer {
+    position: absolute;
+    bottom: 10mm;
+    left: 14mm;
+    right: 14mm;
+    border-top: 1px solid #ebebeb;
+    padding-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.5px;
+    color: #bbb;
+  }
+
+  /* ── Page 2 divider ── */
+  .page-break { page-break-before: always; }
+
+  @media print {
+    body { background: #fff; }
+    .page { margin: 0; box-shadow: none; }
+    @page { margin: 0; size: A4; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ PAGE 1 ══════════════ -->
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <h1>Template System — Progress Report</h1>
+      <p>Print-on-Demand Platform &nbsp;·&nbsp; Web Application Development</p>
+    </div>
+    <div class="header-right">
+      <div class="badge">In Progress</div>
+      <p>May 2026 &nbsp;·&nbsp; 10 Days Completed</p>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-bar">
+    <div class="stat">
+      <div class="val">10</div>
+      <div class="lbl">Days Worked</div>
+    </div>
+    <div class="stat dark">
+      <div class="val">~80 hrs</div>
+      <div class="lbl">Effort (8 hrs/day)</div>
+    </div>
+    <div class="stat green">
+      <div class="val">5</div>
+      <div class="lbl">Modules Delivered</div>
+    </div>
+    <div class="stat blue">
+      <div class="val">30+</div>
+      <div class="lbl">Features Completed</div>
+    </div>
+    <div class="stat">
+      <div class="val">~35–40</div>
+      <div class="lbl">Days Remaining</div>
+    </div>
+  </div>
+
+  <!-- Overall progress bar -->
+  <div class="progress-wrap">
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill"></div>
+    </div>
+    <div class="progress-labels">
+      <span><strong>~23% complete</strong> of full template system scope</span>
+      <span>Total estimated project: ~50 days</span>
+    </div>
+  </div>
+
+  <!-- DONE -->
+  <div class="section-label" style="margin-top:14px;">
+    <div class="dot dot-green"></div>
+    <span>Completed Work</span>
+    <div class="line"></div>
+  </div>
+
+  <div class="done-grid">
+
+    <div class="done-card">
+      <div class="title">
+        <div class="icon ic-blue">🖥</div>
+        Browse Design (Storefront)
+      </div>
+      <ul>
+        <li>Template browsing page per product</li>
+        <li>Category &amp; filter UI (colour, type)</li>
+        <li>Template cards with colour swatches</li>
+        <li>Dynamic template rendering from API</li>
+        <li>Custom Design CTA (no templates fallback)</li>
+        <li>Removed all fake/static template data</li>
+      </ul>
+    </div>
+
+    <div class="done-card">
+      <div class="title">
+        <div class="icon ic-purple">🎨</div>
+        Design Studio (Canvas Editor)
+      </div>
+      <ul>
+        <li>Konva.js canvas — text, image, shapes</li>
+        <li>Drag &amp; drop with click-drag prevention</li>
+        <li>Bleed &amp; safety guide lines (3mm each)</li>
+        <li>Sidebar panels (Text/Images/Clipart/BG)</li>
+        <li>Element properties right panel</li>
+        <li>Template load &amp; save (designJson)</li>
+        <li>Admin auth fallback for studio access</li>
+        <li>Textarea overflow clamped to canvas</li>
+      </ul>
+    </div>
+
+    <div class="done-card">
+      <div class="title">
+        <div class="icon ic-orange">📋</div>
+        Admin — Template List Page
+      </div>
+      <ul>
+        <li>3-row filter panel (uniform h-9 layout)</li>
+        <li>Product dropdown (grouped by category)</li>
+        <li>Colour multi-checkbox filter</li>
+        <li>Template type &amp; group filters</li>
+        <li>Bulk publish &amp; bulk delete</li>
+        <li>8-item action dropdown per template</li>
+        <li>Color-coded header action buttons</li>
+      </ul>
+    </div>
+
+    <div class="done-card">
+      <div class="title">
+        <div class="icon ic-green">➕</div>
+        Admin — Add Template
+      </div>
+      <ul>
+        <li>Specific product vs. adaptive size mode</li>
+        <li>3-panel product → size selector</li>
+        <li>Dynamic size support (banners, ft units)</li>
+        <li>Product assignment dual-list panel</li>
+        <li>Single colour mode (dual-tone removed)</li>
+        <li>5 template types with tooltips</li>
+        <li>Industry category multi-select</li>
+        <li>Group name, resize toggle, PDF upload</li>
+      </ul>
+    </div>
+
+    <div class="done-card" style="grid-column: span 2;">
+      <div class="title">
+        <div class="icon ic-teal">✏️</div>
+        Admin — Edit Template &nbsp;<span style="font-size:9px;color:#888;font-weight:400;">(5-tab system)</span>
+      </div>
+      <ul style="columns: 2; gap: 12px;">
+        <li><strong>Tab 1 – Edit Info</strong> — full form, save buttons</li>
+        <li><strong>Tab 2 – Edit Design</strong> — studio launcher</li>
+        <li><strong>Tab 3 – Template Properties</strong> — Fonts (Default / Master / Custom / None)</li>
+        <li><strong>Tab 4 – Edit Field Order</strong> — Text Blocks table; edit blockName, title, sort; saves to designJson</li>
+        <li><strong>Tab 5 – Additional Preview Images</strong> — drag-drop per side (front/back)</li>
+        <li><strong>Backend</strong> — TemplatePropertyMaster model + full CRUD API</li>
+        <li><strong>Backend</strong> — templatePropertyConfig JSON field on template</li>
+        <li><strong>Backend</strong> — many-to-many product assignment, group names</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <span>Confidential — Internal Use Only</span>
+    <span>Page 1 of 2</span>
+  </div>
+</div>
+
+
+<!-- ══════════════ PAGE 2 ══════════════ -->
+<div class="page page-break">
+
+  <!-- Header repeat -->
+  <div class="header">
+    <div class="header-left">
+      <h1>Template System — Pending Work &amp; Timeline</h1>
+      <p>Estimated using Claude Code AI-assisted development pace</p>
+    </div>
+    <div class="header-right">
+      <div class="badge" style="background:#3b82f6;">Roadmap</div>
+      <p>Estimates based on current tooling &amp; codebase</p>
+    </div>
+  </div>
+
+  <!-- PENDING -->
+  <div class="section-label">
+    <div class="dot dot-orange"></div>
+    <span>Pending Work</span>
+    <div class="line"></div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:26%">Feature / Module</th>
+        <th style="width:38%">What it Involves</th>
+        <th style="width:13%">Priority</th>
+        <th style="width:12%">Estimate</th>
+      </tr>
+    </thead>
+    <tbody>
+
+      <tr>
+        <td>InDesign Import (IDML)
+          <div class="sub">Admin + Backend</div>
+        </td>
+        <td>Upload .idml file, extract fonts &amp; images, auto-generate editable template; re-import to update existing template</td>
+        <td><span class="tag tag-high">High</span></td>
+        <td><span class="days">4–5 days</span></td>
+      </tr>
+
+      <tr>
+        <td>PDF Block Templates
+          <div class="sub">Admin + Backend + Studio</div>
+        </td>
+        <td>PDFLib plugin integration, block coordinate extraction, manage blocks (add/edit/delete/group), dependency rules between blocks, centralized personalization</td>
+        <td><span class="tag tag-high">High</span></td>
+        <td><span class="days">5–7 days</span></td>
+      </tr>
+
+      <tr>
+        <td>Template Property Master UI
+          <div class="sub">Admin Panel</div>
+        </td>
+        <td>Create/edit/delete font &amp; colour packs; Google Fonts integration; assign packs to templates (backend already done)</td>
+        <td><span class="tag tag-high">High</span></td>
+        <td><span class="days">2–3 days</span></td>
+      </tr>
+
+      <tr>
+        <td>Duplicate Templates
+          <div class="sub">Admin Panel + Backend</div>
+        </td>
+        <td>Copy template to same/different product, resize-and-copy across sizes, remove duplicate assignments, regenerate preview images</td>
+        <td><span class="tag tag-high">High</span></td>
+        <td><span class="days">2 days</span></td>
+      </tr>
+
+      <tr>
+        <td>Art Layouts / Custom Art Maker
+          <div class="sub">Studio + Admin</div>
+        </td>
+        <td>Pre-defined design layout library; auto-apply template text &amp; colours into selectable layout formats for customers</td>
+        <td><span class="tag tag-high">High</span></td>
+        <td><span class="days">3–4 days</span></td>
+      </tr>
+
+      <tr>
+        <td>Master Templates Library
+          <div class="sub">Admin Panel + Storefront</div>
+        </td>
+        <td>Browse/filter 7,000+ pre-built designs; toggle active/inactive; assign to products; fork as new product template</td>
+        <td><span class="tag tag-med">Medium</span></td>
+        <td><span class="days">3–4 days</span></td>
+      </tr>
+
+      <tr>
+        <td>Designer Studio Settings
+          <div class="sub">Admin + Studio</div>
+        </td>
+        <td>7 setting tabs — General, Top Panel, Left Panel, Elements, Canvas, Image Section, Block Studio; per-product overrides; custom CSS</td>
+        <td><span class="tag tag-med">Medium</span></td>
+        <td><span class="days">4–5 days</span></td>
+      </tr>
+
+      <tr>
+        <td>Studio Fonts &amp; Colours
+          <div class="sub">Admin Panel</div>
+        </td>
+        <td>Upload custom fonts (TTF/WOFF), manage 40+ default fonts; RGB/CMYK palette management; 900+ Pantone colours; bulk import</td>
+        <td><span class="tag tag-med">Medium</span></td>
+        <td><span class="days">3 days</span></td>
+      </tr>
+
+      <tr>
+        <td>Template Categories
+          <div class="sub">Admin Panel + Storefront</div>
+        </td>
+        <td>Hierarchical category management with SEO metadata, URL slugs; two-step deletion with template reassignment</td>
+        <td><span class="tag tag-med">Medium</span></td>
+        <td><span class="days">2 days</span></td>
+      </tr>
+
+      <tr>
+        <td>Create New Version
+          <div class="sub">Admin Panel</div>
+        </td>
+        <td>Fork an existing template into a new design variant without re-entering all configuration details</td>
+        <td><span class="tag tag-med">Medium</span></td>
+        <td><span class="days">1 day</span></td>
+      </tr>
+
+      <tr>
+        <td>Template Group Matching
+          <div class="sub">Storefront Logic</div>
+        </td>
+        <td>Auto-suggest matching group templates across product options; storefront selection sync by group name</td>
+        <td><span class="tag tag-med">Medium</span></td>
+        <td><span class="days">1–2 days</span></td>
+      </tr>
+
+      <tr>
+        <td>Clipart Sub-tabs
+          <div class="sub">Design Studio</div>
+        </td>
+        <td>4 sub-tabs: Emojis, Icons (Phosphor/Tabler), Illustrations (Flat color), Shapes (inline SVG); Iconify API integration</td>
+        <td><span class="tag tag-low">Low</span></td>
+        <td><span class="days">2 days</span></td>
+      </tr>
+
+      <tr>
+        <td>Template Cost &amp; Auto-Personalization
+          <div class="sub">Backend + Storefront</div>
+        </td>
+        <td>Per-template pricing charged at checkout; auto-fill fields from customer profile; predefined text library</td>
+        <td><span class="tag tag-low">Low</span></td>
+        <td><span class="days">3 days</span></td>
+      </tr>
+
+      <tr>
+        <td>Edit Field Order — Image Blocks
+          <div class="sub">Admin Panel</div>
+        </td>
+        <td>Image Blocks sub-tab in Edit Field Order (Tab 4); same table as Text Blocks but for image elements in designJson</td>
+        <td><span class="tag tag-low">Low</span></td>
+        <td><span class="days">1 day</span></td>
+      </tr>
+
+    </tbody>
+  </table>
+
+  <!-- Total summary row -->
+  <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+    <div style="background:#1a1a2e; color:#fff; border-radius:6px; padding:7px 16px; font-size:10px; display:flex; gap:20px; align-items:center;">
+      <span style="color:#aaa;">Total Estimated Remaining</span>
+      <span style="font-size:15px; font-weight:800; color:#FF6B35;">35 – 40 Days</span>
+      <span style="color:#aaa; font-size:9px;">at 8 hrs/day with Claude Code</span>
+    </div>
+  </div>
+
+  <!-- Note box -->
+  <div style="margin-top:12px; background:#fff9f5; border:1px solid #ffd8c0; border-left:3px solid #FF6B35; border-radius:6px; padding:9px 14px;">
+    <p style="font-size:9.5px; color:#666; line-height:1.6;">
+      <strong style="color:#1a1a2e;">Note on scope:</strong> The OnPrintShop template system covers 60+ distinct admin features spanning template administration, design studio configuration, InDesign/PDF workflows, asset libraries, and 3rd-party integrations. The 10 days completed focused entirely on the core foundational layer — storefront browsing, the design studio canvas, and the full admin template management flow — which unlocks all remaining features to be built on top. The remaining estimate assumes the same AI-assisted (Claude Code) development pace.
+    </p>
+  </div>
+
+  <div class="footer">
+    <span>Confidential — Internal Use Only</span>
+    <span>Page 2 of 2</span>
+  </div>
+
+</div>
+
+</body>
+</html>
